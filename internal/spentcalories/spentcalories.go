@@ -23,18 +23,18 @@ func parseTraining(data string) (int, string, time.Duration, error) {
 	// TODO: реализовать функцию
 	ss := strings.Split(data, ",")
 	if len(ss) != 3 {
-		return 0, "", 0, errors.New("error")
+		return 0, "", 0, errors.New("Слайс должен содержать 3 строки")
 	}
 	shag, err := strconv.Atoi(ss[0])
 	if err != nil {
-		return 0, "", 0, errors.New("error")
+		return 0, "", 0, errors.New("Не удалось преобразовать строку")
 	}
 	if shag <= 0 {
 		return 0, "", 0, errors.New("invalid steps value")
 	}
 	times, err := time.ParseDuration(ss[2])
 	if err != nil {
-		return 0, "", 0, errors.New("error")
+		return 0, "", 0, errors.New("Не удалось преобразовать строку")
 	}
 	if times <= 0 {
 		return 0, "", 0, errors.New("invalid duration value")
@@ -75,31 +75,29 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 		log.Println(err)
 		return "", err
 	}
+	distance := distance(shag, height)
+	speed := meanSpeed(shag, height, typeActivity)
 	switch activity {
 	case "Ходьба":
-		distanceStep := distance(shag, height)
-		speedStep := meanSpeed(shag, height, typeActivity)
 		caloriesStep, err := WalkingSpentCalories(shag, weight, height, typeActivity)
 		if err != nil {
-			return "", errors.New("error")
+			return "", err
 		}
 		strStep = "Тип тренировки: " + activity + "\n" +
 			"Длительность: " + strconv.FormatFloat((typeActivity.Hours()), 'f', 2, 64) + " ч." + "\n" +
-			"Дистанция: " + strconv.FormatFloat(float64(distanceStep), 'f', 2, 64) + " км." + "\n" +
-			"Скорость: " + strconv.FormatFloat(float64(speedStep), 'f', 2, 64) + " км/ч" + "\n" +
+			"Дистанция: " + strconv.FormatFloat(float64(distance), 'f', 2, 64) + " км." + "\n" +
+			"Скорость: " + strconv.FormatFloat(float64(speed), 'f', 2, 64) + " км/ч" + "\n" +
 			"Сожгли калорий: " + strconv.FormatFloat(float64(caloriesStep), 'f', 2, 64) + "\n"
 		return strStep, nil
 	case "Бег":
-		distanceRunning := distance(shag, height)
-		speedRunning := meanSpeed(shag, height, typeActivity)
 		caloriesRunning, err := RunningSpentCalories(shag, weight, height, typeActivity)
 		if err != nil {
-			return "", errors.New("error")
+			return "", err
 		}
 		strRunning = "Тип тренировки: " + activity + "\n" +
 			"Длительность: " + strconv.FormatFloat((typeActivity.Hours()), 'f', 2, 64) + " ч." + "\n" +
-			"Дистанция: " + strconv.FormatFloat(float64(distanceRunning), 'f', 2, 64) + " км." + "\n" +
-			"Скорость: " + strconv.FormatFloat(float64(speedRunning), 'f', 2, 64) + " км/ч" + "\n" +
+			"Дистанция: " + strconv.FormatFloat(float64(distance), 'f', 2, 64) + " км." + "\n" +
+			"Скорость: " + strconv.FormatFloat(float64(speed), 'f', 2, 64) + " км/ч" + "\n" +
 			"Сожгли калорий: " + strconv.FormatFloat(float64(caloriesRunning), 'f', 2, 64) + "\n"
 		return strRunning, nil
 	default:
@@ -111,8 +109,17 @@ func TrainingInfo(data string, weight, height float64) (string, error) {
 // На вывод количество потраченных калорий при беге.
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	// TODO: реализовать функцию
-	if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {
-		return 0, errors.New("error")
+	if steps <= 0 {
+		return 0, errors.New("Шагов меньше или равны 0")
+	}
+	if weight <= 0 {
+		return 0, errors.New("Вес меньше или равен 0")
+	}
+	if height <= 0 {
+		return 0, errors.New("Рост меньше или равен 0")
+	}
+	if duration <= 0 {
+		return 0, errors.New("Время меньше или равно 0")
 	}
 	speed := meanSpeed(steps, height, duration)
 	calories := weight * speed * duration.Minutes() / minInH
@@ -123,8 +130,17 @@ func RunningSpentCalories(steps int, weight, height float64, duration time.Durat
 // На вывод количество потраченных калорий при ходьбе.
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
 	// TODO: реализовать функцию
-	if steps <= 0 || weight <= 0 || height <= 0 || duration <= 0 {
-		return 0, errors.New("error")
+	if steps <= 0 {
+		return 0, errors.New("Шагов меньше или равны 0")
+	}
+	if weight <= 0 {
+		return 0, errors.New("Вес меньше или равен 0")
+	}
+	if height <= 0 {
+		return 0, errors.New("Рост меньше или равен 0")
+	}
+	if duration <= 0 {
+		return 0, errors.New("Время меньше или равно 0")
 	}
 	speed := meanSpeed(steps, height, duration)
 	calories := (weight * speed * duration.Minutes()) / minInH

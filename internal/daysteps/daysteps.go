@@ -23,21 +23,21 @@ func parsePackage(data string) (int, time.Duration, error) {
 	// TODO: реализовать функцию
 	dataSl := strings.Split(data, ",")
 	if len(dataSl) != 2 {
-		return 0, 0, errors.New("error")
+		return 0, 0, errors.New("Слайс должен содержать 2 строки")
 	}
 	shag, err := strconv.Atoi(dataSl[0])
 	if err != nil {
-		return 0, 0, errors.New("error")
+		return 0, 0, err
 	}
 	if shag <= 0 {
-		return 0, 0, errors.New("error")
+		return 0, 0, errors.New("Шагов не может быть 0 или меньше 0")
 	}
 	times, err := time.ParseDuration(dataSl[1])
 	if err != nil {
-		return 0, 0, errors.New("error")
+		return 0, 0, err
 	}
 	if times <= 0 {
-		return 0, 0, errors.New("error")
+		return 0, 0, errors.New("Время не может быть 0 или меньше 0")
 	}
 	return shag, times, nil
 }
